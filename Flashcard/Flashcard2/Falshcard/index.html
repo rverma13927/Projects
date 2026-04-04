@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LinguaCards - Flashcards & Tests</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Space+Grotesk:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">Personal English Studio</p>
+          <h1>LinguaCards</h1>
+          <p class="subtitle">Save words, revise daily, and test yourself.</p>
+        </div>
+        <div class="header-actions">
+          <div class="stat">
+            <span id="totalCards">0</span>
+            <small>Total cards</small>
+          </div>
+          <button class="ghost" id="exportTop">Export JSON</button>
+        </div>
+      </header>
+
+      <nav class="tabs" aria-label="Navigation">
+        <button class="tab active" data-view="cards">Cards</button>
+        <button class="tab" data-view="study">Study</button>
+        <button class="tab" data-view="test">Test</button>
+        <button class="tab" data-view="sync">Import / Export</button>
+      </nav>
+
+      <main>
+        <section class="view active" id="cards">
+          <div class="grid">
+            <div class="panel">
+              <h2>Create a flashcard</h2>
+              <form id="cardForm">
+                <label>
+                  Front (word or sentence)
+                  <input type="text" id="frontInput" required placeholder="e.g., Break the ice" />
+                </label>
+                <label>
+                  Back (meaning / translation)
+                  <input type="text" id="backInput" required placeholder="e.g., Start a friendly talk" />
+                </label>
+                <label>
+                  Example (optional)
+                  <textarea id="exampleInput" rows="3" placeholder="e.g., He told a joke to break the ice."></textarea>
+                </label>
+                <div class="form-actions">
+                  <button type="submit" id="saveBtn">Save card</button>
+                  <button type="button" class="ghost" id="cancelEdit" hidden>Cancel</button>
+                </div>
+              </form>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Your cards</h2>
+                <p id="emptyHint" class="muted">No cards yet. Add your first word!</p>
+              </div>
+              <div id="cardList" class="card-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="study">
+          <div class="study-layout">
+            <div class="panel">
+              <h2>Study mode</h2>
+              <p class="muted">
+                Reveal the answer, then mark if you remembered it correctly.
+              </p>
+              <div class="study-card" id="studyCard">
+                <div>
+                  <p class="study-label">Front</p>
+                  <h3 id="studyFront">Add cards to begin.</h3>
+                </div>
+                <div id="studyBackWrap" class="hidden">
+                  <p class="study-label">Back</p>
+                  <p id="studyBack"></p>
+                  <p id="studyExample" class="muted"></p>
+                </div>
+              </div>
+              <div class="study-actions">
+                <button id="showAnswer">Show answer</button>
+                <div class="chip-group">
+                  <button class="ghost" id="markIncorrect">Incorrect</button>
+                  <button class="ghost" id="markCorrect">Correct</button>
+                </div>
+              </div>
+              <div class="study-footer">
+                <span id="studyProgress">0 / 0</span>
+                <span class="muted">Correct: <strong id="studyCorrect">0</strong> · Incorrect: <strong id="studyIncorrect">0</strong></span>
+              </div>
+            </div>
+            <div class="panel accent">
+              <h2>Daily revision tip</h2>
+              <p>
+                Keep your export file on Drive or Dropbox. Each day, import it on a new device,
+                revise, and export again.
+              </p>
+              <ul>
+                <li>Revise 10–20 cards per session.</li>
+                <li>Repeat difficult cards twice.</li>
+                <li>Write your own example sentence.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="test">
+          <div class="panel">
+            <h2>Test yourself</h2>
+            <p class="muted">Type the meaning or translation for each card.</p>
+            <div id="testIntro" class="test-intro">
+              <button id="startTest">Start test</button>
+              <p class="muted">We will use all saved cards in random order.</p>
+            </div>
+            <form id="testForm" class="hidden">
+              <div class="test-card">
+                <p class="study-label">Question</p>
+                <h3 id="testPrompt"></h3>
+              </div>
+              <label>
+                Your answer
+                <input type="text" id="testAnswer" autocomplete="off" />
+              </label>
+              <div class="form-actions">
+                <button type="submit" id="checkAnswer">Check answer</button>
+                <button type="button" class="ghost" id="nextQuestion" hidden>Next</button>
+              </div>
+              <p id="testFeedback" class="muted"></p>
+              <p id="testExample" class="muted hidden"></p>
+              <div class="study-footer">
+                <span id="testProgress">0 / 0</span>
+                <span class="muted">Score: <strong id="testScore">0</strong></span>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section class="view" id="sync">
+          <div class="grid">
+            <div class="panel">
+              <h2>Export your cards</h2>
+              <p class="muted">Download a JSON file and save it anywhere.</p>
+              <button id="exportCards">Download JSON</button>
+            </div>
+            <div class="panel">
+              <h2>Import cards</h2>
+              <p class="muted">Upload a JSON file to restore your cards.</p>
+              <input type="file" id="importFile" accept="application/json" />
+              <button class="ghost" id="importCards">Import & replace</button>
+              <p id="importStatus" class="muted"></p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
