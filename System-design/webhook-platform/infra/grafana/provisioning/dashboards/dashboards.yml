@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: webhook-platform
+    folder: Webhooks
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

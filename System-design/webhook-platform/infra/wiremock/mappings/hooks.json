@@ -1,0 +1,39 @@
+{
+  "mappings": [
+    {
+      "request": { "method": "POST", "url": "/hooks/ok" },
+      "response": { "status": 200, "body": "{\"received\":true}",
+        "headers": { "Content-Type": "application/json" } }
+    },
+    {
+      "request": { "method": "POST", "url": "/hooks/fail" },
+      "response": { "status": 503, "body": "service unavailable" }
+    },
+    {
+      "request": { "method": "POST", "url": "/hooks/bad-request" },
+      "response": { "status": 400, "body": "{\"error\":\"unknown payload\"}" }
+    },
+    {
+      "request": { "method": "POST", "url": "/hooks/slow" },
+      "response": { "status": 200, "fixedDelayMilliseconds": 15000 }
+    },
+    {
+      "scenarioName": "flaky", "requiredScenarioState": "Started", "newScenarioState": "failed-once",
+      "request": { "method": "POST", "url": "/hooks/flaky" },
+      "response": { "status": 500, "body": "boom 1" }
+    },
+    {
+      "scenarioName": "flaky", "requiredScenarioState": "failed-once", "newScenarioState": "failed-twice",
+      "request": { "method": "POST", "url": "/hooks/flaky" },
+      "response": { "status": 500, "body": "boom 2" }
+    },
+    {
+      "scenarioName": "flaky", "requiredScenarioState": "failed-twice",
+      "request": { "method": "POST", "url": "/hooks/flaky" },
+      "response": { "status": 200, "body": "{\"received\":true}" }
+    }
+  ]
+}
+
+
+

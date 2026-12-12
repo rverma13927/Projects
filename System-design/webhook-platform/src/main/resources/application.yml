@@ -1,0 +1,112 @@
+server:
+  port: 8080
+  shutdown: graceful                   # finish in-flight HTTP requests on SIGTERM
+
+spring:
+  application:
+    name: webhook-platform
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/webhooks?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+    username: webhook
+    password: webhook
+    hikari:
+      maximum-pool-size: 20
+      # READ COMMITTED avoids InnoDB gap locks: the outbox relay's SELECT ... FOR UPDATE
+      # would otherwise block concurrent INSERTs of new outbox rows (see chapter 05)
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate               # Flyway owns the schema; Hibernate only validates
+    properties:
+      hibernate.jdbc.time_zone: UTC
+      hibernate.type.preferred_uuid_jdbc_type: CHAR        # UUID <-> CHAR(36) (Hibernate's MySQL default is BINARY(16))
+      hibernate.type.preferred_instant_jdbc_type: TIMESTAMP # Instant <-> DATETIME(6), written in UTC
+
+  flyway:
+    enabled: true
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+        linger.ms: 5
+    consumer:
+      group-id: webhook-workers
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      max-poll-records: 50
+    listener:
+      ack-mode: record                 # commit offset after each record is processed successfully
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: webhook-platform
+
+logging:
+  level:
+    com.example.webhook: INFO
+    org.apache.kafka: WARN
+
+# ---------- Application-specific settings (bound to WebhookProperties) ----------
+webhook:
+  jwt:
+    # base64 of a 32+ byte secret. Generate your own: openssl rand -base64 32
+    secret: ${JWT_SECRET:ZGV2LW9ubHktand0LXNlY3JldC1jaGFuZ2UtbWUtaW4tcHJvZC0zMitieXRlcw==}
+    ttl: 1h
+  kafka:
+    delivery-topic: webhook.deliveries
+    partitions: 6
+  worker:
+    concurrency: 3                     # Kafka consumer threads per app instance
+    http-pool-size: 16                 # threads doing the outbound HTTP calls
+    http-queue-capacity: 100
+    connect-timeout: 3s
+    read-timeout: 10s
+    overall-timeout: 15s               # hard cap via CompletableFuture.orTimeout
+  retry:
+    max-attempts: 6                    # 1 original + 5 retries
+    initial-delay-ms: 10000            # 10s, 30s, 90s, 270s, 810s
+    multiplier: 3.0
+    max-delay-ms: 3600000
+  security:
+    allow-private-urls: true           # true ONLY for local dev (WireMock is on localhost)
+    require-https: false               # set true in production
+  circuit-breaker:
+    failure-threshold: 10              # consecutive failed attempts before endpoint auto-disables
+  rate-limit:
+    inbound:                           # per API key / user on POST /api/events
+      capacity: 20
+      refill-per-second: 10
+    outbound:                          # per endpoint, protects customers from floods
+      capacity: 10
+      refill-per-second: 5
+  outbox:
+    poll-interval-ms: 500
+    batch-size: 100
+
+
+
