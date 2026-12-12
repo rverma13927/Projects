@@ -43,3 +43,13 @@ build/
 */misc.xml
 */vcs.xml
 
+Flashcard/frontend/node_modules
+2-phase-commit/*
+Page-oriented-storage/*
+**/compiler.xml
+
+**/encodings.xml
+**/jarRepositories.xml
+**/misc.xml
+**/vcs.xml
+**/modules.xml

@@ -1,0 +1,5 @@
+Exclusive lock vs shared lock
+: https://stackoverflow.com/questions/11837428/whats-the-difference-between-an-exclusive-lock-and-a-shared-lock
+
+Exclusive lock doesn't allow read and write operations.
+Shared lock allows only read operation.
